@@ -10,7 +10,9 @@ import {
   getCustomers,
   getProducts,
   Product,
-  SavedCard
+  SavedCard,
+  getTransactions,
+  TransactionDetail
 } from "@/lib/api";
 
 export default function CheckoutForm() {
@@ -19,6 +21,7 @@ export default function CheckoutForm() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [cards, setCards] = useState<SavedCard[]>([]);
+  const [transactions, setTransactions] = useState<TransactionDetail[]>([]);
   const [customerId, setCustomerId] = useState(params.get("customerId") ?? "");
   const [productId, setProductId] = useState(params.get("productId") ?? "");
   const [cardChoice, setCardChoice] = useState("new");
@@ -61,6 +64,25 @@ export default function CheckoutForm() {
       })
       .catch(() => {
         if (!cancelled) setCards([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customerId]);
+
+  useEffect(() => {
+    if (!customerId) {
+      setTransactions([]);
+      return;
+    }
+
+    let cancelled = false;
+    getTransactions(Number(customerId))
+      .then((rows) => {
+        if (!cancelled) setTransactions(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setTransactions([]);
       });
     return () => {
       cancelled = true;
@@ -240,6 +262,14 @@ export default function CheckoutForm() {
       >
         {submitting ? "Processing…" : "Checkout"}
       </button>
+
+      <section className="rounded-lg bg-slate-50 p-4 text-sm">
+        <h2 className="font-medium">Transaction history</h2>
+        {transactions.length === 0 ? <p className="text-slate-500">No transactions yet.</p> : null}
+        {transactions.map((transaction) => (
+          <div key={transaction.invoiceNo}>{transaction.invoiceNo}|{transaction.productName}|{transaction.status}</div>
+        ))}
+      </section>
     </form>
   );
 }

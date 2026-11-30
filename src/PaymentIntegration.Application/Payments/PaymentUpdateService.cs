@@ -154,7 +154,7 @@ public sealed class PaymentUpdateService
                 updated);
         }
 
-        if (!string.IsNullOrWhiteSpace(notice.CustomerToken))
+        if (nextStatus == TransactionStatus.Succeeded.ToString() && !string.IsNullOrWhiteSpace(notice.CustomerToken))
         {
             var masked = string.IsNullOrWhiteSpace(notice.AccountNo) ? "Saved card" : notice.AccountNo.Trim();
             var saved = await _cards.SaveIfNewAsync(transaction.CustomerId, notice.CustomerToken.Trim(), masked, cancellationToken);

@@ -73,6 +73,10 @@ export function getCards(customerId: number) {
   return getJson<SavedCard[]>(`/api/customers/${customerId}/cards`);
 }
 
+export function getTransactions(customerId: number) {
+  return getJson<TransactionDetail[]>(`/api/customers/${customerId}/transactions`);
+}
+
 export function getTransaction(invoiceNo: string) {
   return getJson<TransactionDetail>(`/api/transactions/${encodeURIComponent(invoiceNo)}`);
 }

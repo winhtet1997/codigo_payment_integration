@@ -26,4 +26,8 @@ public sealed class TransactionQueryService
 
         return transaction;
     }
+
+    public async Task<IReadOnlyList<TransactionResponse>> ListByCustomerAsync(int customerId, CancellationToken cancellationToken){
+        return await _transactions.ListByCustomerAsync(customerId, cancellationToken);
+    }
 }

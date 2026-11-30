@@ -34,6 +34,7 @@ public interface ITransactionRepository
     Task<Transaction?> FindByInvoiceNoAsync(string invoiceNo, CancellationToken cancellationToken);
 
     Task<TransactionResponse?> GetResponseAsync(string invoiceNo, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TransactionResponse>> ListByCustomerAsync(int customerId, CancellationToken cancellationToken);
 
     /// <summary>Returns false when another request already inserted this idempotency key.</summary>
     Task<bool> TryAddAsync(Transaction transaction, CancellationToken cancellationToken);

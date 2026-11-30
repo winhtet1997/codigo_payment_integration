@@ -10,7 +10,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <main className="mx-auto max-w-xl px-4 py-10">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
       </body>
     </html>
   );

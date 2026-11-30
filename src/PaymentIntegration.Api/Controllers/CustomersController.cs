@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using PaymentIntegration.Application.Catalog;
+using PaymentIntegration.Application.Payments;
 
 namespace PaymentIntegration.Api.Controllers;
 
@@ -9,10 +10,12 @@ namespace PaymentIntegration.Api.Controllers;
 public sealed class CustomersController : ControllerBase
 {
     private readonly CatalogService _catalog;
+    private readonly TransactionQueryService _transactions;
 
-    public CustomersController(CatalogService catalog)
+    public CustomersController(CatalogService catalog, TransactionQueryService transactions)
     {
         _catalog = catalog;
+        _transactions = transactions;
     }
 
     /// <summary>Lists customers.</summary>
@@ -31,5 +34,13 @@ public sealed class CustomersController : ControllerBase
     {
         var cards = await _catalog.GetCardsAsync(id, cancellationToken);
         return Ok(cards);
+    }
+
+    [HttpGet("{id:int}/transactions")]
+    [ProducesResponseType(typeof(IReadOnlyList<PaymentIntegration.Application.Contracts.TransactionResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Transactions([Range(1, int.MaxValue)] int id, CancellationToken cancellationToken)
+    {
+        var rows = await _transactions.ListByCustomerAsync(id, cancellationToken);
+        return Ok(rows);
     }
 }

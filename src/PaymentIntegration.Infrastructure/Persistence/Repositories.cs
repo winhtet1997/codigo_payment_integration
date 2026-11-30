@@ -176,6 +176,48 @@ public sealed class TransactionRepository : ITransactionRepository
             row.PaidAt);
     }
 
+    public async Task<IReadOnlyList<TransactionResponse>> ListByCustomerAsync(int customerId, CancellationToken cancellationToken)
+    {
+        var rows = await _db.Transactions
+            .AsNoTracking()
+            .Where(transaction => transaction.CustomerId == customerId)
+            .OrderByDescending(transaction => transaction.CreatedAt)
+            .Select(transaction => new
+            {
+                transaction.InvoiceNo,
+                transaction.Status,
+                transaction.RespCode,
+                transaction.RespDesc,
+                transaction.Amount,
+                transaction.Currency,
+                ProductName = transaction.Product!.Name,
+                transaction.Product.PaymentType,
+                transaction.CustomerId,
+                transaction.ProductId,
+                transaction.PaymentChannel,
+                transaction.MaskedCardNo,
+                transaction.PaidAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new TransactionResponse(
+                row.InvoiceNo,
+                row.Status.ToString(),
+                row.RespCode,
+                row.RespDesc,
+                row.Amount,
+                row.Currency,
+                row.ProductName,
+                row.PaymentType.ToString(),
+                row.CustomerId,
+                row.ProductId,
+                row.PaymentChannel,
+                row.MaskedCardNo,
+                row.PaidAt))
+            .ToList();
+    }
+
     public async Task<bool> TryAddAsync(Transaction transaction, CancellationToken cancellationToken)
     {
         _db.Transactions.Add(transaction);
